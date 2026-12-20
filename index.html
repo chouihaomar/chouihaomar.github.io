@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلب سريع | DZ Express Food</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #e65100;
+      --primary-dark: #bf360c;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    /* الهيدر */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .admin-btn {
+      background: #111827; color: #fff; border: none;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer;
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+    }
+    .badge {
+      background: var(--primary); color: #fff; border-radius: 99px;
+      padding: 1px 7px; font-size: 11px;
+    }
+
+    /* المحتوى الرئيسي */
+    .container { max-width: 1100px; margin: 16px auto; padding: 0 14px; }
+    .layout { display: grid; grid-template-columns: 1fr 370px; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+    /* التصنيفات */
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+    .cat-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 7px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap;
+      font-weight: 600; font-size: 13px;
+    }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* بطاقات الطعام */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; gap: 12px; align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .item-emoji {
+      width: 62px; height: 62px; border-radius: 12px; background: #fff3e0;
+      display: grid; place-items: center; font-size: 30px; flex-shrink: 0;
+    }
+    .item-info { flex: 1; }
+    .item-info h3 { margin: 0 0 3px; font-size: 15px; }
+    .item-info p { margin: 0 0 6px; font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .item-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-weight: 800; color: var(--primary); font-size: 14px; }
+    .add-btn {
+      background: #fff3e0; color: var(--primary-dark); border: 1px solid #ffcc80;
+      padding: 4px 10px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .add-btn:hover { background: var(--primary); color: #fff; }
+
+    /* السلة والنموذج */
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; position: sticky; top: 76px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; }
+    .cart-list { max-height: 220px; overflow-y: auto; border-bottom: 1px dashed var(--border); margin-bottom: 12px; }
+    .cart-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-top: 1px solid #f3f4f6; font-size: 13px;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-weight: 800;
+    }
+    .empty-cart { text-align: center; color: var(--muted); padding: 18px 0; font-size: 13px; }
+    .total-box {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 16px; margin: 10px 0 14px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #374151; }
+    .field input, .field textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13px; outline: none; background: #fafafa;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none;
+      padding: 11px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-wa {
+      width: 100%; background: var(--success); color: #fff; border: none;
+      padding: 9px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px;
+    }
+
+    /* لوحة المطبخ والطباعة (Modal) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 780px; max-height: 90vh;
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-sm {
+      border: 1px solid var(--border); background: #fff; padding: 7px 12px;
+      border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .btn-sm.dark { background: #111827; color: #fff; border-color: #111827; }
+    .btn-sm.orange { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-sm.danger { color: #dc2626; border-color: #fecaca; }
+
+    .order-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      background: #f9fafb;
+    }
+    .order-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .order-num { font-weight: 800; font-size: 16px; color: var(--primary-dark); }
+    .order-items-txt { font-size: 13px; margin: 6px 0; }
+    .order-meta { font-size: 12px; color: #4b5563; }
+
+    /* تنسيق التذكرة الحرارية للطباعة فقط */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block; position: absolute; left: 0; top: 0; width: 100%;
+        color: #000; background: #fff; padding: 0; margin: 0;
+      }
+      .ticket {
+        width: 78mm; /* مناسب لطابعات 80mm ويمكن تغييره إلى 56mm */
+        margin: 0 auto; padding: 10px 6px;
+        border-bottom: 2px dashed #000;
+        page-break-inside: avoid;
+      }
+      .ticket-cut {
+        text-align: center; font-size: 11px; margin: 6px 0 2px;
+      }
+      .ticket h2 { margin: 0; text-align: center; font-size: 20px; border: 2px solid #000; padding: 4px; }
+      .ticket .t-time { text-align: center; font-size: 11px; margin: 4px 0 8px; }
+      .ticket .t-items { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 0; margin: 6px 0; font-size: 14px; font-weight: 700; }
+      .ticket .t-row { display: flex; justify-content: space-between; margin: 3px 0; }
+      .ticket .t-total { font-size: 16px; font-weight: 800; text-align: left; margin-top: 4px; }
+      .ticket .t-cust { font-size: 13px; line-height: 1.5; margin-top: 6px; }
+      .ticket .t-phone { font-size: 17px; font-weight: 800; letter-spacing: 1px; direction: ltr; text-align: center; border: 1px solid #000; padding: 3px; margin-top: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo" id="logoText">DZ</div>
+    <div>
+      <h1 id="restoName">مطعم الطلبات السريعة</h1>
+      <span id="restoSub">اطلب الآن بدون مكالمات — توصيل سريع</span>
+    </div>
+  </div>
+  <button class="admin-btn" onclick="openKitchen()">
+    🧾 المطبخ / الطباعة <span class="badge" id="pendingCount">0</span>
+  </button>
+</header>
+
+<div class="container">
+  <div class="layout">
+    <!-- القائمة -->
+    <main>
+      <div class="cats" id="catsBar"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </main>
+
+    <!-- السلة ونموذج الطلب -->
+    <aside class="panel">
+      <h2>
+        <span>طلبك الحالي</span>
+        <span id="cartCount" style="color:var(--primary); font-size:14px;">0 أصناف</span>
+      </h2>
+      <div class="cart-list" id="cartList">
+        <div class="empty-cart">السلة فارغة — اختر أطباقك من القائمة</div>
+      </div>
+
+      <div class="total-box">
+        <span>المجموع الكلي:</span>
+        <span id="cartTotal">0 دج</span>
+      </div>
+
+      <div class="field">
+        <label>الاسم الكامل *</label>
+        <input type="text" id="custName" placeholder="مثال: أحمد بن علي" />
+      </div>
+      <div class="field">
+        <label>رقم الهاتف (مهم لليفرور) *</label>
+        <input type="tel" id="custPhone" placeholder="06 / 07 / 05..." />
+      </div>
+      <div class="field">
+        <label>العنوان / الحي *</label>
+        <input type="text" id="custAddress" placeholder="مثال: وسط المدينة قرب المسجد" />
+      </div>
+      <div class="field">
+        <label>ملاحظات للطاهي (اختياري)</label>
+        <textarea id="custNotes" rows="2" placeholder="بدون بصل، زيادة صلصة، حار..."></textarea>
+      </div>
+
+      <button class="btn-primary" onclick="submitOrder(false)">✅ تأكيد وإرسال الطلب</button>
+      <button class="btn-wa" onclick="submitOrder(true)">📲 تأكيد وإرسال عبر واتساب</button>
+    </aside>
+  </div>
+</div>
+
+<!-- نافذة المطبخ والطباعة -->
+<div class="modal-backdrop" id="kitchenModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🧾 لوحة المطبخ وطباعة التذاكر</h3>
+      <button class="btn-sm" onclick="closeKitchen()">إغلاق ✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="toolbar">
+        <button class="btn-sm orange" onclick="printBatch(5)">🖨️ طباعة آخر 5 طلبات معاً</button>
+        <button class="btn-sm dark" onclick="printBatch(0)">🖨️ طباعة كل الطلبات الجديدة</button>
+        <button class="btn-sm" onclick="markAllPrinted()">✓ تحديد الكل كمطبوع</button>
+        <button class="btn-sm danger" onclick="clearAllOrders()">🗑️ مسح السجل</button>
+      </div>
+      <div id="ordersContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- منطقة الطباعة المخفية -->
+<div id="printArea"></div>
+
+<script>
+  // ===== 1. إعدادات المطعم (عدّلها كما تريد) =====
+  const CONFIG = {
+    name: "DZ Express Food",
+    subtitle: "اطلب الآن — تذكرة مباشرة للمطبخ",
+    logo: "DZ",
+    whatsapp: "213600000000", // ضع رقم واتساب المطعم بدون +
+    storageKey: "dz_resto_orders_v1"
+  };
+
+  // ===== 2. قائمة الطعام (عدّل الأطباق والأسعار هنا) =====
+  const MENU = [
+    { id: 1, cat: "سندويشات", name: "شاورما دجاج", desc: "خبز طازج، دجاج متبل، بطاطا وصلصة", price: 350, emoji: "🌯" },
+    { id: 2, cat: "سندويشات", name: "طاكوس ميكس", desc: "دجاج ولحم مفروم مع صوص فرماج", price: 500, emoji: "🌮" },
+    { id: 3, cat: "برغر", name: "تشيز برغر", desc: "لحم مشوي، جبن شيدر، خس وطماطم", price: 400, emoji: "🍔" },
+    { id: 4, cat: "برغر", name: "برغر دبل", desc: "قطعتين لحم، دبل جبن وبطاطا مقلية", price: 550, emoji: "🍔" },
+    { id: 5, cat: "بيتزا", name: "بيتزا كاري", desc: "صلصة طماطم منزلية، جبن وزيتون", price: 300, emoji: "🍕" },
+    { id: 6, cat: "بيتزا", name: "بيتزا دجاج", desc: "دجاج متبل، فلفل، زيتون وجبن", price: 450, emoji: "🍕" },
+    { id: 7, cat: "مشروبات", name: "مشروب غازي 33cl", desc: "بارد (كولا / فانتا / سبرينت)", price: 100, emoji: "🥤" },
+    { id: 8, cat: "مشروبات", name: "ماء معدني صغير", desc: "0.5 لتر بارد", price: 40, emoji: "💧" }
+  ];
+
+  // ===== الحالة =====
+  let activeCat = "الكل";
+  let cart = {}; // { id: qty }
+  let orders = JSON.parse(localStorage.getItem(CONFIG.storageKey) || "[]");
+
+  // تهيئة الهيدر
+  document.getElementById("restoName").textContent = CONFIG.name;
+  document.getElementById("restoSub").textContent = CONFIG.subtitle;
+  document.getElementById("logoText").textContent = CONFIG.logo;
+
+  // عرض التصنيفات
+  function renderCats() {
+    const cats = ["الكل", ...new Set(MENU.map(m => m.cat))];
+    document.getElementById("catsBar").innerHTML = cats.map(c =>
+      `<button class="cat-btn ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+    ).join("");
+  }
+
+  function setCat(c) {
+    activeCat = c;
+    renderCats();
+    renderMenu();
+  }
+
+  // عرض القائمة
+  function renderMenu() {
+    const list = activeCat === "الكل" ? MENU : MENU.filter(m => m.cat === activeCat);
+    document.getElementById("menuGrid").innerHTML = list.map(item => `
+      <div class="item-card">
+        <div class="item-emoji">${item.emoji}</div>
+        <div class="item-info">
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <div class="item-bottom">
+            <span class="price">${item.price} دج</span>
+            <button class="add-btn" onclick="addToCart(${item.id})">+ إضافة</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // إدارة السلة
+  function addToCart(id) {
+    cart[id] = (cart[id] || 0) + 1;
+    renderCart();
+  }
+
+  function changeQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    renderCart();
+  }
+
+  function getCartDetails() {
+    const items = [];
+    let total = 0, count = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const m = MENU.find(x => x.id === Number(id));
+      if (!m) continue;
+      items.push({ ...m, qty, sub: m.price * qty });
+      total += m.price * qty;
+      count += qty;
+    }
+    return { items, total, count };
+  }
+
+  function renderCart() {
+    const { items, total, count } = getCartDetails();
+    document.getElementById("cartCount").textContent = `${count} أصناف`;
+    document.getElementById("cartTotal").textContent = `${total} دج`;
+
+    if (items.length === 0) {
+      document.getElementById("cartList").innerHTML = `<div class="empty-cart">السلة فارغة — اختر أطباقك من القائمة</div>`;
+      return;
+    }
+    document.getElementById("cartList").innerHTML = items.map(it => `
+      <div class="cart-row">
+        <div>
+          <strong>${it.name}</strong><br>
+          <span style="color:var(--muted); font-size:11px;">${it.price} × ${it.qty} = ${it.sub} دج</span>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${it.id}, -1)">-</button>
+          <strong>${it.qty}</strong>
+          <button class="qty-btn" onclick="changeQty(${it.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // حفظ الطلب وإرساله
+  function submitOrder(viaWhatsApp) {
+    const { items, total } = getCartDetails();
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const notes = document.getElementById("custNotes").value.trim();
+
+    if (items.length === 0) return alert("اختر طبقاً واحداً على الأقل من القائمة.");
+    if (!name || !phone || !address) return alert("يرجى إدخال الاسم ورقم الهاتف والعنوان.");
+
+    const orderNum = orders.length > 0 ? orders[orders.length - 1].num + 1 : 101;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' }) + " - " + now.toLocaleDateString('ar-DZ');
+
+    const newOrder = {
+      num: orderNum,
+      name, phone, address, notes,
+      items: items.map(i => ({ name: i.name, qty: i.qty, price: i.price, sub: i.sub })),
+      total,
+      time: timeStr,
+      printed: false
+    };
+
+    orders.push(newOrder);
+    saveOrders();
+
+    // تفريغ السلة والحقول
+    cart = {};
+    renderCart();
+    document.getElementById("custNotes").value = "";
+    updatePendingBadge();
+
+    if (viaWhatsApp) {
+      let msg = `*طلب جديد #${orderNum}*\n`;
+      msg += `الاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${address}\n`;
+      msg += `------------------\n`;
+      newOrder.items.forEach(i => msg += `• ${i.qty} × ${i.name} (${i.sub} دج)\n`);
+      if (notes) msg += `ملاحظات: ${notes}\n`;
+      msg += `------------------\n*المجموع: ${total} دج*`;
+      window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+    } else {
+      alert(`تم تسجيل طلبك بنجاح! رقم الطلب هو: #${orderNum}`);
+    }
+  }
+
+  function saveOrders() {
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(orders));
+  }
+
+  function updatePendingBadge() {
+    const unprinted = orders.filter(o => !o.printed).length;
+    document.getElementById("pendingCount").textContent = unprinted;
+  }
+
+  // لوحة المطبخ
+  function openKitchen() {
+    renderOrdersList();
+    document.getElementById("kitchenModal").classList.add("open");
+  }
+  function closeKitchen() {
+    document.getElementById("kitchenModal").classList.remove("open");
+  }
+
+  function renderOrdersList() {
+    const container = document.getElementById("ordersContainer");
+    if (orders.length === 0) {
+      container.innerHTML = `<div class="empty-cart">لا توجد طلبات مسجلة حتى الآن.</div>`;
+      return;
+    }
+    container.innerHTML = [...orders].reverse().map(o => `
+      <div class="order-card" style="border-right: 4px solid ${o.printed ? '#16a34a' : '#e65100'};">
+        <div class="order-card-head">
+          <span class="order-num">طلب #${o.num} ${o.printed ? '✅' : '🆕'}</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm dark" onclick="printSingle(${o.num})">🖨️ طباعة</button>
+          </div>
+        </div>
+        <div class="order-items-txt">
+          ${o.items.map(i => `<strong>${i.qty}×</strong> ${i.name}`).join(" &nbsp;|&nbsp; ")}
+        </div>
+        <div class="order-meta">
+          👤 ${o.name} | 📞 <strong dir="ltr">${o.phone}</strong> | 📍 ${o.address} | 💰 <strong>${o.total} دج</strong>
+          ${o.notes ? `<br>📝 ملاحظة: ${o.notes}` : ''}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // بناء HTML التذاكر الحرارية للطباعة
+  function buildTicketHTML(o) {
+    return `
+      <div class="ticket">
+        <h2>طلب #${o.num}</h2>
+        <div class="t-time">${CONFIG.name} | ${o.time}</div>
+        <div class="t-items">
+          ${o.items.map(i => `
+            <div class="t-row">
+              <span>${i.qty} × ${i.name}</span>
+              <span>${i.sub} دج</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="t-total">المجموع: ${o.total} دج</div>
+        ${o.notes ? `<div style="margin-top:4px; font-size:13px; border:1px solid #000; padding:3px;">ملاحظة: ${o.notes}</div>` : ''}
+        <div class="t-cust">
+          <strong>الزبون:</strong> ${o.name}<br>
+          <strong>العنوان:</strong> ${o.address}
+        </div>
+        <div class="t-phone">📞 ${o.phone}</div>
+        <div class="ticket-cut">✂ --------- قص هنا --------- ✂</div>
+      </div>
+    `;
+  }
+
+  function printSingle(num) {
+    const o = orders.find(x => x.num === num);
+    if (!o) return;
+    document.getElementById("printArea").innerHTML = buildTicketHTML(o);
+    o.printed = true;
+    saveOrders();
+    updatePendingBadge();
+    renderOrdersList();
+    window.print();
+  }
+
+  function printBatch(limit) {
+    const unprinted = orders.filter(o => !o.printed);
+    if (unprinted.length === 0) return alert("لا توجد طلبات جديدة غير مطبوعة.");
+    const list = limit > 0 ? unprinted.slice(0, limit) : unprinted;
+    document.getElementById("printArea").innerHTML = list.map(buildTicketHTML).join("");
+    list.forEach(o => o.printed = true);
+    saveOrders();
+    updatePendingBadge();
+    renderOrdersList();
+    window.print();
+  }
+
+  function markAllPrinted() {
+    orders.forEach(o => o.printed = true);
+    saveOrders();
+    updatePendingBadge();
+    renderOrdersList();
+  }
+
+  function clearAllOrders() {
+    if (!confirm("هل أنت متأكد من مسح كل الطلبات المسجلة؟")) return;
+    orders = [];
+    saveOrders();
+    updatePendingBadge();
+    renderOrdersList();
+  }
+
+  // التشغيل الأولي
+  renderCats();
+  renderMenu();
+  renderCart();
+  updatePendingBadge();
+</script>
+</body>
+</html>
